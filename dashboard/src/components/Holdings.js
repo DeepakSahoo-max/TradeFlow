@@ -7,12 +7,18 @@ import { VerticalGraph } from "./VerticalGraph";
 const Holdings = () => {
   const [allHoldings, setAllHoldings] = useState([]);
 
-  useEffect(() => {
-    axios.get("http://localhost:3002/allHoldings").then((res) => {
-      // console.log(res.data);
+useEffect(() => {
+  axios
+    .get("http://localhost:3002/allHoldings", {
+      withCredentials: true,
+    })
+    .then((res) => {
       setAllHoldings(res.data);
+    })
+    .catch((err) => {
+      console.log(err.response?.data);
     });
-  }, []);
+}, []);
 
   // const labels = ['January', 'February', 'March', 'April', 'May', 'June', 'July'];
   const labels = allHoldings.map((subArray) => subArray["name"]);

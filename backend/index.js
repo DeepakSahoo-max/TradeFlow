@@ -3,15 +3,15 @@ console.log(process.env);
 console.log(process.env.mongodb);
 
 const authRoutes = require("./routes/authRoutes");
+const authMiddleware = require("./middleware/authMiddleware");
 const express = require("express");
 const mongoose = require("mongoose");
-const bodyParser = require('body-parser');
+// const bodyParser = require('body-parser');
 const cors = require('cors');
 
 const {HoldingsModel} = require('./model/HoldingsModel');
 const { PositionsModel } = require("./model/PositionsModel");
-
-
+const { OrdersModel } = require("./model/OrdersModel");
 
 const app = express();
 
@@ -19,7 +19,11 @@ const cookieParser = require("cookie-parser");
 
 app.use(
   cors({
-    origin: "http://localhost:3000", // Change to your frontend URL if different
+    origin: [
+      "http://localhost:3000",
+      "http://localhost:3001",
+    ],
+     // Change to your frontend URL if different
     credentials: true,
   })
 );
@@ -218,25 +222,55 @@ mongoose
   });
 
   
-app.get("/allHoldings", async (req, res) => {
+app.get("/allHoldings", authMiddleware, async (req, res) => {
   let allHoldings = await HoldingsModel.find({});
   res.json(allHoldings);
 });
 
-app.get("/allPositions", async (req, res) => {
+app.get("/allPositions", authMiddleware, async (req, res) => {
   let allPositions = await PositionsModel.find({});
   res.json(allPositions);
 });
 
-app.post("/newOrder", async (req, res) => {
-  let newOrder = new OrdersModel({
-    name: req.body.name,
-    qty: req.body.qty,
-    price: req.body.price,
-    mode: req.body.mode,
-  });
+app.post("/newOrder", authMiddleware, async (req, res) => {
+  try {
+    const newOrder = new OrdersModel({
+      userId: req.user.id,
+      name: req.body.name,
+      qty: req.body.qty,
+      price: req.body.price,
+      mode: req.body.mode,
+    });
 
-  newOrder.save();
+    await newOrder.save();
 
-  res.send("Order saved!");
+    res.status(201).json({
+      success: true,
+      message: "Order placed successfully",
+    });
+  } catch (err) {
+    console.error(err);
+
+    res.status(500).json({
+      success: false,
+      message: "Failed to place order",
+    });
+  }
+});
+
+app.get("/allOrders", authMiddleware, async (req, res) => {
+  try {
+    const allOrders = await OrdersModel.find({
+      userId: req.user.id,
+    });
+
+    res.json(allOrders);
+  } catch (err) {
+    console.error(err);
+
+    res.status(500).json({
+      success: false,
+      message: "Error fetching orders",
+    });
+  }
 });

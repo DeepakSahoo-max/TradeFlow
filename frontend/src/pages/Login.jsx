@@ -1,12 +1,9 @@
 import { useState } from "react";
-import { useNavigate, Link } from "react-router-dom";
+import { Link } from "react-router-dom";
 import API from "../api/axios";
 
-function Register() {
-  const navigate = useNavigate();
-
+function Login() {
   const [form, setForm] = useState({
-    username: "",
     email: "",
     password: "",
   });
@@ -21,37 +18,37 @@ function Register() {
   const handleSubmit = async (e) => {
     e.preventDefault();
 
+    console.log("Submit clicked");
+    console.log("Form Data:", form);
+
     try {
-      const res = await API.post("/auth/signup", form);
+      const res = await API.post("/auth/login", form);
+
+      console.log("Full Response:", res);
+      console.log("Response Data:", res.data);
+      console.log("User:", res.data.user);
+
+      localStorage.setItem("user", JSON.stringify(res.data.user));
+
+      console.log(
+        "Saved in localStorage:",
+        localStorage.getItem("user")
+      );
 
       alert(res.data.message);
 
-      // Redirect to Login page
-      navigate("/login");
+      window.location.href = "http://localhost:3001";
     } catch (err) {
-      console.error(err);
-
-      alert(err.response?.data?.message || "Signup Failed");
+      console.log(err);
+      alert(err.response?.data?.message || "Login Failed");
     }
   };
 
   return (
     <div style={{ padding: "40px" }}>
-      <h2>Register</h2>
+      <h2>Login</h2>
 
       <form onSubmit={handleSubmit}>
-        <input
-          type="text"
-          name="username"
-          placeholder="Username"
-          value={form.username}
-          onChange={handleChange}
-          required
-        />
-
-        <br />
-        <br />
-
         <input
           type="email"
           name="email"
@@ -76,16 +73,17 @@ function Register() {
         <br />
         <br />
 
-        <button type="submit">Register</button>
+        <button type="submit">Login</button>
       </form>
 
       <br />
 
       <p>
-        Already have an account? <Link to="/login">Login</Link>
+        Don't have an account?{" "}
+        <Link to="/register">Register</Link>
       </p>
     </div>
   );
 }
 
-export default Register;
+export default Login;

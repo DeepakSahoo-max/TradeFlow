@@ -72,6 +72,8 @@ const login = async (req, res) => {
     const { email, password } = req.body;
 
     const user = await User.findOne({ email });
+    console.log("Email from frontend:", email);
+console.log("User found:", user);
 
     if (!user) {
       return res.status(401).json({
@@ -81,7 +83,9 @@ const login = async (req, res) => {
     }
 
     const isMatch = await bcrypt.compare(password, user.password);
-
+console.log("Entered password:", password);
+console.log("Stored hash:", user.password);
+console.log("Password Match:", isMatch);
     if (!isMatch) {
       return res.status(401).json({
         success: false,
@@ -126,6 +130,7 @@ const token = jwt.sign(
   }
 };
 
+
 const logout = (req, res) => {
   res.clearCookie("token", {
     httpOnly: true,
@@ -143,12 +148,21 @@ const verifyUser = async (req, res) => {
   try {
     const user = await User.findById(req.user.id).select("-password");
 
+    if (!user) {
+      return res.status(404).json({
+        success: false,
+        message: "User not found",
+      });
+    }
+
     res.status(200).json({
       success: true,
       user,
     });
 
   } catch (error) {
+    console.error(error);
+
     res.status(500).json({
       success: false,
       message: "Internal Server Error",

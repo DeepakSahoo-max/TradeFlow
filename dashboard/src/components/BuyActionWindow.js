@@ -1,5 +1,4 @@
- import React, { useState, useContext } from "react";
-import { Link } from "react-router-dom";
+import React, { useState, useContext } from "react";
 import axios from "axios";
 
 import GeneralContext from "./GeneralContext";
@@ -9,20 +8,32 @@ const BuyActionWindow = ({ uid }) => {
   const generalContext = useContext(GeneralContext);
 
   const [stockQuantity, setStockQuantity] = useState(1);
-  const [stockPrice, setStockPrice] = useState(0.0);
+  const [stockPrice, setStockPrice] = useState(0);
 
   const handleBuyClick = async () => {
     try {
-      await axios.post("http://localhost:3002/newOrder", {
-        name: uid,
-        qty: stockQuantity,
-        price: stockPrice,
-        mode: "BUY",
-      });
+      const res = await axios.post(
+        "http://localhost:3002/newOrder",
+        {
+          name: uid,
+          qty: stockQuantity,
+          price: stockPrice,
+          mode: "BUY",
+        },
+        {
+          withCredentials: true,
+        }
+      );
+
+      alert("Order placed successfully!");
+
+      console.log(res.data);
 
       generalContext.closeBuyWindow();
     } catch (err) {
       console.error(err);
+
+      alert(err.response?.data?.message || "Failed to place order");
     }
   };
 
@@ -38,7 +49,7 @@ const BuyActionWindow = ({ uid }) => {
             <legend>Qty.</legend>
             <input
               type="number"
-              id="qty"
+              min="1"
               value={stockQuantity}
               onChange={(e) => setStockQuantity(Number(e.target.value))}
             />
@@ -48,7 +59,7 @@ const BuyActionWindow = ({ uid }) => {
             <legend>Price</legend>
             <input
               type="number"
-              id="price"
+              min="0"
               step="0.05"
               value={stockPrice}
               onChange={(e) => setStockPrice(Number(e.target.value))}
@@ -58,16 +69,18 @@ const BuyActionWindow = ({ uid }) => {
       </div>
 
       <div className="buttons">
-        <span>Margin required ₹140.65</span>
+        <span>
+          Margin required ₹{(stockQuantity * stockPrice).toFixed(2)}
+        </span>
 
         <div>
-          <Link to="" className="btn btn-blue" onClick={handleBuyClick}>
+          <button className="btn btn-blue" onClick={handleBuyClick}>
             Buy
-          </Link>
+          </button>
 
-          <Link to="" className="btn btn-grey" onClick={handleCancelClick}>
+          <button className="btn btn-grey" onClick={handleCancelClick}>
             Cancel
-          </Link>
+          </button>
         </div>
       </div>
     </div>
