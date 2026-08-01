@@ -2,6 +2,7 @@ require("dotenv").config();
 console.log(process.env);
 console.log(process.env.mongodb);
 
+const authRoutes = require("./routes/authRoutes");
 const express = require("express");
 const mongoose = require("mongoose");
 const bodyParser = require('body-parser');
@@ -14,8 +15,19 @@ const { PositionsModel } = require("./model/PositionsModel");
 
 const app = express();
 
-app.use(cors());
-app.use(bodyParser.json());
+const cookieParser = require("cookie-parser");
+
+app.use(
+  cors({
+    origin: "http://localhost:3000", // Change to your frontend URL if different
+    credentials: true,
+  })
+);
+
+app.use(express.json()); // Express has built-in JSON parsing
+app.use(cookieParser());
+
+app.use("/api/auth", authRoutes);
 // app.get('/addHoldings',async(req,res)=>{
 //      let tempHoldings= [
 //   {
@@ -184,14 +196,14 @@ app.use(bodyParser.json());
 //   });
 //   res.send("Done!");
 // });
-
+app.get("/", (req, res) => {
+  res.send("TradeFlow Backend Running 🚀");
+});
 
 const PORT = process.env.PORT || 3002;
 const url = process.env.mongodb;
 
-
-
-app.get('')
+// Connect MongoDB
 mongoose
   .connect(url)
   .then(() => {
@@ -214,4 +226,17 @@ app.get("/allHoldings", async (req, res) => {
 app.get("/allPositions", async (req, res) => {
   let allPositions = await PositionsModel.find({});
   res.json(allPositions);
+});
+
+app.post("/newOrder", async (req, res) => {
+  let newOrder = new OrdersModel({
+    name: req.body.name,
+    qty: req.body.qty,
+    price: req.body.price,
+    mode: req.body.mode,
+  });
+
+  newOrder.save();
+
+  res.send("Order saved!");
 });
