@@ -1,6 +1,6 @@
 # TradeFlow
 
-TradeFlow is a full-stack stock trading web application developed as a personal academic project. The application provides a trading-platform-style interface for managing users, holdings, positions, watchlists, and buy/sell orders.
+TradeFlow is a full-stack stock trading web application developed as a personal  project. The application provides a trading-platform-style interface for managing users, holdings, positions, watchlists, and buy/sell orders.
 
 ## Features
 
